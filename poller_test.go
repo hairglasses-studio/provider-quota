@@ -115,6 +115,22 @@ func TestSlidingWindow_AgesOutOldEntries(t *testing.T) {
 	}
 }
 
+func TestSlidingWindow_OutOfOrderExpiry(t *testing.T) {
+	w := NewSlidingWindow(time.Minute, map[string]int{"worker": 4})
+	now := time.Unix(120, 0)
+	w.now = func() time.Time { return now }
+	w.Record("worker", now)
+	w.Record("worker", now.Add(-time.Minute))
+	w.Record("worker", now.Add(-2*time.Minute))
+	if got := w.Headroom("worker"); got != 0.5 {
+		t.Fatalf("expected two calls at or after the cutoff, got headroom %v", got)
+	}
+	now = now.Add(time.Second)
+	if got := w.Headroom("worker"); got != 0.75 {
+		t.Fatalf("expected only the newest call to remain, got headroom %v", got)
+	}
+}
+
 func TestSlidingWindow_NoSignalForUnknownProvider(t *testing.T) {
 	w := NewSlidingWindow(time.Minute, nil)
 	if got := w.Headroom("never-recorded"); got != noSignal {
