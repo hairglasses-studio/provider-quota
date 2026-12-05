@@ -1,6 +1,7 @@
 package providerquota
 
 import (
+	"slices"
 	"sync"
 	"time"
 )
@@ -55,7 +56,13 @@ func (s *SlidingWindow) Record(provider string, ts time.Time) {
 		return
 	}
 	s.mu.Lock()
-	s.calls[provider] = append(s.calls[provider], ts)
+	calls := s.calls[provider]
+	if len(calls) > 0 && ts.Before(calls[len(calls)-1]) {
+		i, _ := slices.BinarySearchFunc(calls, ts, time.Time.Compare)
+		s.calls[provider] = slices.Insert(calls, i, ts)
+	} else {
+		s.calls[provider] = append(calls, ts)
+	}
 	s.ageLocked(provider, ts)
 	s.mu.Unlock()
 }
