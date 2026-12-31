@@ -1,5 +1,7 @@
 # provider-quota
 
+> **Maintenance has ended.** The source and documentation remain available for existing Go imports and reference. No further releases or fixes are planned.
+
 [![ci](https://github.com/hairglasses-studio/provider-quota/actions/workflows/ci.yml/badge.svg)](https://github.com/hairglasses-studio/provider-quota/actions/workflows/ci.yml) [![Go Reference](https://pkg.go.dev/badge/github.com/hairglasses-studio/provider-quota.svg)](https://pkg.go.dev/github.com/hairglasses-studio/provider-quota) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Parse LLM API rate-limit headers into a normalized `[0, 1]` "headroom"
